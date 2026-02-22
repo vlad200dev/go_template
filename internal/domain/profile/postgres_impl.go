@@ -72,7 +72,7 @@ func (r *postgresProfileRepository) GetByID(ctx context.Context, id int) (*Profi
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, util.ErrProfileNotFound
+			return nil, errors.New("profile not found")
 		}
 		return nil, fmt.Errorf("failed to get profile by id: %w", err)
 	}

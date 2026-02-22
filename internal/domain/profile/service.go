@@ -2,9 +2,9 @@ package profile
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"simple_project/internal/domain/user"
-	"simple_project/internal/util"
 )
 
 type ProfileDbService struct {
@@ -18,7 +18,7 @@ func NewProfileService(repo ProfileRepository, userService *user.UserDbService) 
 
 func (s *ProfileDbService) GetProfile(ctx context.Context, id int) (*ProfileWithUser, error) {
 	if id <= 0 {
-		return nil, fmt.Errorf("%w: %d", util.InvalidProfileError, id)
+		return nil, errors.New("invalid profile id")
 	}
 
 	byID, err := s.repo.GetByID(ctx, id)

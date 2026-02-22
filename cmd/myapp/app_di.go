@@ -92,6 +92,7 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	})
 
 	// --- Middlewares ---
+	app.Use(middleware.TraceID())
 	app.Use(middleware.RequestTimeout(5 * time.Second))
 	app.Use(middleware.RequestBodyLogger(log))
 	app.Use(middleware.ResponseBodyLogger(log))

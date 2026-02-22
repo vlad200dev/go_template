@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"simple_project/internal/delivery/http/common"
 	"simple_project/internal/dto"
 	"simple_project/internal/usecase"
 
@@ -19,16 +20,23 @@ func (h *TransactionHandler) CreateTransactionalSave(c *fiber.Ctx) error {
 	var payload dto.UserAndClient
 
 	if err := c.BodyParser(&payload); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "invalid request body"})
+		return common.JSONError(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
 	if err := payload.Validate(); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": err.Error()})
+		return common.JSONError(c, fiber.StatusBadRequest, err.Error())
 	}
 
 	if err := h.transactionService.CreateTransaction(c.UserContext(), &payload); err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		return common.JSONError(c, fiber.StatusInternalServerError, err.Error())
 	}
 
-	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"message": "user and client created successfully"})
+	return common.JSONResponse[any](
+		c,
+		fiber.StatusOK,
+		nil,
+		map[string]any{
+			"message": "user and client created successfully",
+		},
+	)
 }
