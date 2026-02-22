@@ -19,27 +19,37 @@ func NewAuthHandler(authenticationService *usecase.AuthService) *AuthHandler {
 	return &AuthHandler{authenticationService: authenticationService}
 }
 
+// InitAuthentication godoc
+// @Summary      Authenticate
+// @Description  Authenticate
+// @Tags         authentication
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.AuthResponse
+// @Failure      404  {object}  dto.AuthResponse
+// @Security     BearerAuth
+// @Router       /auth/login [post]
 func (h *AuthHandler) InitAuthentication(c *fiber.Ctx) error {
 	context := c.UserContext()
 	authHeader := c.Get("Authorization")
 	if authHeader == "" {
-		return fiber.ErrUnauthorized
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusUnauthorized, "Unauthorized")
 	}
 
 	if !strings.HasPrefix(authHeader, "Basic ") {
-		return fiber.ErrUnauthorized
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusUnauthorized, "Unauthorized")
 	}
 
 	encoded := strings.TrimPrefix(authHeader, "Basic ")
 
 	decodedBytes, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
-		return fiber.ErrUnauthorized
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusUnauthorized, "Unauthorized")
 	}
 
 	parts := strings.SplitN(string(decodedBytes), ":", 2)
 	if len(parts) != 2 {
-		return fiber.ErrUnauthorized
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusUnauthorized, "Unauthorized")
 	}
 
 	login := parts[0]
@@ -47,7 +57,7 @@ func (h *AuthHandler) InitAuthentication(c *fiber.Ctx) error {
 
 	token, err := h.authenticationService.Login(context, login, password)
 	if err != nil {
-		return fiber.ErrUnauthorized
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusUnauthorized, "Unauthorized")
 	}
 
 	return common.JSONResponse[dto.AuthResponse](

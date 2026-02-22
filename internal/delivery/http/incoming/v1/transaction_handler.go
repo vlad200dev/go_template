@@ -17,6 +17,16 @@ func NewTransactionHandler(transactionService *usecase.TransactionService) *Tran
 	return &TransactionHandler{transactionService: transactionService}
 }
 
+// CreateTransactionalSave godoc
+// @Summary      Create transaction with user and client
+// @Description  Returns payload
+// @Tags         transaction
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.UserAndClientResponseSwagger
+// @Failure      404  {object}  dto.UserAndClientResponseSwagger
+// @Security     BearerAuth
+// @Router       /transaction [post]
 func (h *TransactionHandler) CreateTransactionalSave(c *fiber.Ctx) error {
 	var payload dto.UserAndClient
 

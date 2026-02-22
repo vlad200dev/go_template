@@ -19,6 +19,16 @@ func NewProfileHandler(service *profile.ProfileGeneralService) *ProfileHandler {
 	return &ProfileHandler{service: service}
 }
 
+// CreateProfile godoc
+// @Summary      Create profile
+// @Description  Returns profile
+// @Tags         profile
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.ProfileResponseSwagger
+// @Failure      404  {object}  dto.ProfileResponseSwagger
+// @Security     BearerAuth
+// @Router       /profiles [post]
 func (h *ProfileHandler) CreateProfile(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	var profile entity.Profile
@@ -40,6 +50,17 @@ func (h *ProfileHandler) CreateProfile(c *fiber.Ctx) error {
 	)
 }
 
+// GetProfile godoc
+// @Summary      Get profile
+// @Description  Returns user profile by ID
+// @Tags         profile
+// @Accept       json
+// @Produce      json
+// @Param        id   path      string  true  "Profile ID"
+// @Success      200  {object}  dto.ProfileResponseSwagger
+// @Failure      404  {object}  dto.ProfileResponseSwagger
+// @Security     BearerAuth
+// @Router       /profiles/{id} [get]
 func (h *ProfileHandler) GetProfile(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	param := c.Params("id")
@@ -66,6 +87,16 @@ func (h *ProfileHandler) GetProfile(c *fiber.Ctx) error {
 	)
 }
 
+// UpdateProfile godoc
+// @Summary      Update profile
+// @Description  Returns profile
+// @Tags         profile
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.ProfileResponseSwagger
+// @Failure      404  {object}  dto.ProfileResponseSwagger
+// @Security     BearerAuth
+// @Router       /profiles [put]
 func (h *ProfileHandler) UpdateProfile(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	param := c.Params("id")
@@ -94,6 +125,16 @@ func (h *ProfileHandler) UpdateProfile(c *fiber.Ctx) error {
 	)
 }
 
+// DeleteProfile godoc
+// @Summary      Delete profile
+// @Description  Returns nothing
+// @Tags         profile
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.ProfileResponseSwagger
+// @Failure      404  {object}  dto.ProfileResponseSwagger
+// @Security     BearerAuth
+// @Router       /profiles [delete]
 func (h *ProfileHandler) DeleteProfile(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	param := c.Params("id")
@@ -117,6 +158,16 @@ func (h *ProfileHandler) DeleteProfile(c *fiber.Ctx) error {
 	)
 }
 
+// ListProfiles godoc
+// @Summary      List all profiles
+// @Description  List all profiles
+// @Tags         profile
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.ProfileResponseSwagger
+// @Failure      404  {object}  dto.ProfileResponseSwagger
+// @Security     BearerAuth
+// @Router       /profiles [get]
 func (h *ProfileHandler) ListProfiles(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	profiles, err := h.service.ListProfiles(ctx)

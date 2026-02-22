@@ -1,14 +1,18 @@
 package middleware
 
 import (
+	"context"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/timeout"
 )
 
 func RequestTimeout(d time.Duration) fiber.Handler {
-	return timeout.New(func(c *fiber.Ctx) error {
+	return func(c *fiber.Ctx) error {
+		ctx, cancel := context.WithTimeout(c.UserContext(), d)
+		defer cancel()
+
+		c.SetUserContext(ctx)
 		return c.Next()
-	}, d)
+	}
 }

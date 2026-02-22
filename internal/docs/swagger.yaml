@@ -1,0 +1,316 @@
+basePath: /api/v1
+definitions:
+  dto.AuthResponse:
+    properties:
+      access_token:
+        type: string
+      login:
+        type: string
+    type: object
+  dto.ProfileResponse:
+    properties:
+      email:
+        type: string
+      logo:
+        type: string
+      user_id:
+        type: integer
+      username:
+        type: string
+    type: object
+  dto.ProfileResponseSwagger:
+    properties:
+      data:
+        $ref: '#/definitions/dto.ProfileResponse'
+      info:
+        additionalProperties: {}
+        type: object
+      time:
+        type: string
+      trace_id:
+        type: string
+    type: object
+  dto.UserAndClientResponseSwagger:
+    properties:
+      email:
+        type: string
+      middleName:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+      surname:
+        type: string
+      username:
+        type: string
+    type: object
+  dto.UserResponse:
+    properties:
+      email:
+        type: string
+      username:
+        type: string
+    type: object
+  dto.UserResponseSwagger:
+    properties:
+      data:
+        $ref: '#/definitions/dto.UserResponse'
+      info:
+        additionalProperties: {}
+        type: object
+      time:
+        type: string
+      trace_id:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Production API
+  title: MyApp API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AuthResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.AuthResponse'
+      security:
+      - BearerAuth: []
+      summary: Authenticate
+      tags:
+      - authentication
+  /profiles:
+    delete:
+      consumes:
+      - application/json
+      description: Returns nothing
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Delete profile
+      tags:
+      - profile
+    get:
+      consumes:
+      - application/json
+      description: List all profiles
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: List all profiles
+      tags:
+      - profile
+    post:
+      consumes:
+      - application/json
+      description: Returns profile
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Create profile
+      tags:
+      - profile
+    put:
+      consumes:
+      - application/json
+      description: Returns profile
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Update profile
+      tags:
+      - profile
+  /profiles/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Returns user profile by ID
+      parameters:
+      - description: Profile ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ProfileResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Get profile
+      tags:
+      - profile
+  /transaction:
+    post:
+      consumes:
+      - application/json
+      description: Returns payload
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserAndClientResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.UserAndClientResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Create transaction with user and client
+      tags:
+      - transaction
+  /users:
+    delete:
+      consumes:
+      - application/json
+      description: Returns nothing
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Delete user
+      tags:
+      - user
+    get:
+      consumes:
+      - application/json
+      description: List all users
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: List all users
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      description: Returns user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Update user
+      tags:
+      - user
+  /users/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Returns user by ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.UserResponseSwagger'
+      security:
+      - BearerAuth: []
+      summary: Get user
+      tags:
+      - user
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -19,6 +19,16 @@ func NewUserHandler(service *service.UserGeneralService) *UserHandler {
 	return &UserHandler{service: service}
 }
 
+// CreateUser godoc
+// @Summary      Update user
+// @Description  Returns user
+// @Tags         user
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.UserResponseSwagger
+// @Failure      404  {object}  dto.UserResponseSwagger
+// @Security     BearerAuth
+// @Router       /users [put]
 func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	var user entity.User
@@ -40,6 +50,17 @@ func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
 	)
 }
 
+// GetUser godoc
+// @Summary      Get user
+// @Description  Returns user by ID
+// @Tags         user
+// @Accept       json
+// @Produce      json
+// @Param        id   path      string  true  "User ID"
+// @Success      200  {object}  dto.UserResponseSwagger
+// @Failure      404  {object}  dto.UserResponseSwagger
+// @Security     BearerAuth
+// @Router       /users/{id} [get]
 func (h *UserHandler) GetUser(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	param := c.Params("id")
@@ -66,6 +87,16 @@ func (h *UserHandler) GetUser(c *fiber.Ctx) error {
 	)
 }
 
+// UpdateUser godoc
+// @Summary      Update user
+// @Description  Returns user
+// @Tags         user
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.UserResponseSwagger
+// @Failure      404  {object}  dto.UserResponseSwagger
+// @Security     BearerAuth
+// @Router       /users [put]
 func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	param := c.Params("id")
@@ -94,6 +125,16 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 	)
 }
 
+// DeleteUser godoc
+// @Summary      Delete user
+// @Description  Returns nothing
+// @Tags         user
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.UserResponseSwagger
+// @Failure      404  {object}  dto.UserResponseSwagger
+// @Security     BearerAuth
+// @Router       /users [delete]
 func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	param := c.Params("id")
@@ -117,6 +158,16 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 	)
 }
 
+// ListUsers godoc
+// @Summary      List all users
+// @Description  List all users
+// @Tags         user
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  dto.UserResponseSwagger
+// @Failure      404  {object}  dto.UserResponseSwagger
+// @Security     BearerAuth
+// @Router       /users [get]
 func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 	ctx := c.UserContext()
 	users, err := h.service.ListUsers(ctx)

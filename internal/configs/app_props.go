@@ -8,6 +8,7 @@ import (
 )
 
 type AppProps struct {
+	Env                   string
 	DBHost                string
 	DBPort                string
 	DBUser                string
@@ -34,6 +35,7 @@ func LoadAppProps() (*AppProps, error) {
 	_ = godotenv.Load()
 
 	cfg := &AppProps{
+		Env:                   getEnv("ENV", "dev"),
 		DBHost:                getEnv("POSTGRES_HOST", "localhost"),
 		DBPort:                getEnv("POSTGRES_PORT", "5432"),
 		DBUser:                getEnv("POSTGRES_USER", "postgres"),

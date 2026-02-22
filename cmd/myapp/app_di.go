@@ -19,6 +19,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
+	swagger "github.com/swaggo/fiber-swagger"
+
+	_ "simple_project/internal/docs"
 )
 
 type App struct {
@@ -106,6 +109,11 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	handler.SetupUserRoutes(api, userHandler)
 	handler.SetupProfileRoutes(api, profileHandler)
 	handler.SetupTransactionRoutes(api, transactionHandler)
+
+	// --- Swagger ---
+	if cfg.Env != "prod" {
+		app.Get("/docs/*", swagger.WrapHandler)
+	}
 
 	return &App{
 		Fiber: app,
