@@ -1,0 +1,63 @@
+# Git
+.git
+.gitignore
+
+# Go development
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+bin/
+dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Documentation
+README.md
+*.md
+docs/
+LICENSE
+
+# Testing
+*_test.go
+testdata/
+coverage.out
+coverage.html
+
+# IDE and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Build and temporary files
+tmp/
+temp/
+*.log
+*.tmp
+
+# Makefile (often not needed in container)
+Makefile

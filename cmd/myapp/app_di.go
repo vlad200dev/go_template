@@ -1,0 +1,102 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"simple_project/internal/configs"
+	handler "simple_project/internal/delivery/http/incoming/v1"
+	"simple_project/internal/delivery/http/middleware"
+	"simple_project/internal/delivery/http/outgoing"
+	"simple_project/internal/domain/client"
+	"simple_project/internal/domain/profile"
+	"simple_project/internal/domain/user"
+	"simple_project/internal/infrastructure/postgres"
+	"simple_project/internal/usecase"
+	profileService "simple_project/internal/usecase/profile"
+	userService "simple_project/internal/usecase/user"
+	logging "simple_project/internal/util"
+	util "simple_project/internal/util"
+	"simple_project/migration"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type App struct {
+	Fiber *fiber.App
+	DB    *pgxpool.Pool
+}
+
+func NewAppDI(cfg *configs.AppProps) (*App, error) {
+	log := logging.NewLogger(logging.INFO)
+
+	if err := migration.RunMigrations(cfg); err != nil {
+		return nil, err
+	}
+
+	db, err := postgres.NewPostgresConnection(cfg)
+	if err != nil {
+		return nil, err
+	}
+
+	// --- HTTP Client ---
+	httpClient := configs.NewDefaultHTTPClient()
+
+	// --- Transaction Manager ---
+	txManager := util.NewPgTransactionManager(db)
+
+	// --- Repositories ---
+	userRepo := user.NewPostgresUserRepository(db)
+	profileRepo := profile.NewPostgresProfileRepository(db)
+	clientRepo := client.NewPostgresClientRepository(db)
+
+	// --- Domain Services ---
+	userDomainService := user.NewUserService(userRepo)
+	profileDomainService := profile.NewProfileService(profileRepo, userDomainService)
+
+	// --- Outgoing ---
+	mockoonClient := outgoing.NewExternalMockoonService(httpClient, cfg.MockoonBaseURL)
+
+	// --- Usecase / Application layer ---
+	userAppService := userService.NewUserGeneralService(userDomainService)
+	profileAppService := profileService.NewProfileGeneralService(profileDomainService)
+	mockoonService := usecase.NewExternalService(mockoonClient)
+	transactionService := usecase.NewTransactionService(txManager, userRepo, clientRepo, mockoonService)
+
+	// --- Handlers ---
+	userHandler := handler.NewUserHandler(userAppService)
+	profileHandler := handler.NewProfileHandler(profileAppService)
+	transactionHandler := handler.NewTransactionHandler(transactionService)
+
+	// --- HTTP ---
+	app := fiber.New(fiber.Config{
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 5 * time.Second,
+		IdleTimeout:  30 * time.Second,
+		ErrorHandler: func(c *fiber.Ctx, err error) error {
+			if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, fiber.ErrRequestTimeout) {
+				return c.Status(fiber.StatusRequestTimeout).
+					JSON(fiber.Map{"error": "request timeout"})
+			}
+			return fiber.DefaultErrorHandler(c, err)
+		},
+	})
+
+	// --- Middlewares ---
+	app.Use(middleware.RequestTimeout(5 * time.Second))
+	app.Use(middleware.RequestBodyLogger(log))
+	app.Use(middleware.ResponseBodyLogger(log))
+	app.Use(middleware.RequestTimeLogger(log))
+
+	// --- HTTP Routes ---
+	api := app.Group("/api")
+	handler.SetupUserRoutes(api, userHandler)
+	handler.SetupProfileRoutes(api, profileHandler)
+	handler.SetupTransactionRoutes(api, transactionHandler)
+
+	return &App{
+		Fiber: app,
+		DB:    db,
+	}, nil
+}
