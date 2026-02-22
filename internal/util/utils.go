@@ -39,3 +39,10 @@ func IsRetryableError(err error) bool {
 
 	return false
 }
+
+func SafeString(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}

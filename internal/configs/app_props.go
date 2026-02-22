@@ -28,6 +28,9 @@ type AppProps struct {
 	RedisMinIdleConns     int
 	TokenSecret           string
 	TokenTTL              int
+	KafkaBrokers          string
+	KafkaTopic            string
+	KafkaGroupID          string
 }
 
 func LoadAppProps() (*AppProps, error) {
@@ -55,6 +58,9 @@ func LoadAppProps() (*AppProps, error) {
 		RedisMinIdleConns:     getEnvAsInt("REDIS_MIN_IDLE_CONNS", 10),
 		TokenSecret:           getEnv("AUTH_TOKEN_SECRET", "secret"),
 		TokenTTL:              getEnvAsInt("AUTH_REDIS_TTL", 60),
+		KafkaBrokers:          getEnv("KAFKA_BROKERS", "localhost:9092"),
+		KafkaTopic:            getEnv("KAFKA_TOPIC", "my-topic"),
+		KafkaGroupID:          getEnv("KAFKA_GROUP_ID", "my-group"),
 	}
 
 	return cfg, nil

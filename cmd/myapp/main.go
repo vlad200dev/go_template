@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"log"
-	"os"
 	"os/signal"
 	"simple_project/internal/configs"
 	"syscall"
@@ -28,6 +27,10 @@ func main() {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
 
+	appCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	appContainer.KafkaConsumer.Start(appCtx)
+
 	go func() {
 		log.Printf("Server starting on port %s", cfg.ServerPort)
 		if err := appContainer.Fiber.Listen(":" + cfg.ServerPort); err != nil {
@@ -35,11 +38,7 @@ func main() {
 		}
 	}()
 
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
-	<-quit
-	signal.Stop(quit)
-
+	<-appCtx.Done()
 	log.Println("Shutting down server...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -49,8 +48,19 @@ func main() {
 		log.Printf("Fiber shutdown error: %v", err)
 	}
 
+	if err := appContainer.KafkaConsumer.Close(); err != nil {
+		log.Printf("Kafka consumer shutdown error: %v", err)
+	}
+
+	if err := appContainer.KafkaProducer.Close(); err != nil {
+		log.Printf("Kafka producer shutdown error: %v", err)
+	}
+
 	appContainer.DB.Close()
-	appContainer.Redis.Close()
+
+	if err := appContainer.Redis.Close(); err != nil {
+		log.Printf("Redis shutdown error: %v", err)
+	}
 
 	log.Println("Server exited properly")
 }

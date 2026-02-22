@@ -7,6 +7,7 @@ import (
 	handler "simple_project/internal/delivery/http/incoming/v1"
 	"simple_project/internal/delivery/http/middleware"
 	"simple_project/internal/delivery/http/outgoing"
+	"simple_project/internal/delivery/kafka"
 	"simple_project/internal/domain/client"
 	"simple_project/internal/domain/profile"
 	"simple_project/internal/domain/user"
@@ -25,9 +26,11 @@ import (
 )
 
 type App struct {
-	Fiber *fiber.App
-	DB    *pgxpool.Pool
-	Redis *infrastructure.RedisClient
+	Fiber         *fiber.App
+	DB            *pgxpool.Pool
+	Redis         *infrastructure.RedisClient
+	KafkaConsumer *kafka.KafkaConsumer
+	KafkaProducer *kafka.KafkaProducer
 }
 
 func NewAppDI(cfg *configs.AppProps) (*App, error) {
@@ -44,6 +47,10 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 
 	// --- HTTP Client ---
 	httpClient := configs.NewDefaultHTTPClient()
+
+	// --- HTTP Kafka Client ---
+	kafkaConsumer := kafka.NewConsumer(cfg)
+	kafkaProducer := kafka.NewProducer(cfg)
 
 	// --- Redis client ---
 	redisClient, err := infrastructure.NewRedisClient(cfg)
@@ -71,7 +78,7 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	userAppService := usecase.NewUserGeneralService(userDomainService, redisService)
 	profileAppService := usecase.NewProfileGeneralService(profileDomainService)
 	mockoonService := usecase.NewExternalService(mockoonClient)
-	transactionService := usecase.NewTransactionService(txManager, userRepo, clientRepo, mockoonService)
+	transactionService := usecase.NewTransactionService(txManager, userRepo, clientRepo, mockoonService, kafkaProducer)
 	authService := usecase.NewAuthService(userRepo, redisClient, cfg)
 
 	// --- Handlers ---
@@ -116,8 +123,10 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	}
 
 	return &App{
-		Fiber: app,
-		DB:    db,
-		Redis: redisClient,
+		Fiber:         app,
+		DB:            db,
+		Redis:         redisClient,
+		KafkaConsumer: kafkaConsumer,
+		KafkaProducer: kafkaProducer,
 	}, nil
 }
