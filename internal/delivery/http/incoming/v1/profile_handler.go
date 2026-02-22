@@ -3,7 +3,6 @@ package v1
 import (
 	entity "simple_project/internal/domain/profile"
 	"simple_project/internal/dto"
-	profileDto "simple_project/internal/dto/profile"
 	profile "simple_project/internal/usecase/profile"
 	"strconv"
 	"time"
@@ -30,8 +29,8 @@ func (h *ProfileHandler) CreateProfile(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	profileResponseDto := profileDto.ToProfileResponse(&profile)
-	resp := dto.Response[profileDto.ProfileResponse]{
+	profileResponseDto := dto.ToProfileResponse(&profile)
+	resp := dto.Response[dto.ProfileResponse]{
 		Data: profileResponseDto,
 		Info: map[string]any{
 			"count": 1,
@@ -62,8 +61,8 @@ func (h *ProfileHandler) GetProfile(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "user not found"})
 	}
 
-	profileResponseDto := profileDto.ToProfileWithUserResponse(profile)
-	resp := dto.Response[profileDto.ProfileResponse]{
+	profileResponseDto := dto.ToProfileWithUserResponse(profile)
+	resp := dto.Response[dto.ProfileResponse]{
 		Data: profileResponseDto,
 		Info: map[string]any{
 			"count": 1,
@@ -96,8 +95,8 @@ func (h *ProfileHandler) UpdateProfile(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	profileResponseDto := profileDto.ToProfileResponse(&profile)
-	resp := dto.Response[profileDto.ProfileResponse]{
+	profileResponseDto := dto.ToProfileResponse(&profile)
+	resp := dto.Response[dto.ProfileResponse]{
 		Data: profileResponseDto,
 		Info: map[string]any{
 			"count": 1,
@@ -134,11 +133,11 @@ func (h *ProfileHandler) ListProfiles(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	profileResponseDtos := make([]profileDto.ProfileResponse, 0, len(profiles))
+	profileResponseDtos := make([]dto.ProfileResponse, 0, len(profiles))
 	for _, profile := range profiles {
-		profileResponseDtos = append(profileResponseDtos, profileDto.ToProfileWithUserResponse(profile))
+		profileResponseDtos = append(profileResponseDtos, dto.ToProfileWithUserResponse(profile))
 	}
-	resp := dto.Response[[]profileDto.ProfileResponse]{
+	resp := dto.Response[[]dto.ProfileResponse]{
 		Data: profileResponseDtos,
 		Info: map[string]any{
 			"count": len(profileResponseDtos),

@@ -1,4 +1,4 @@
-package user
+package dto
 
 import "simple_project/internal/domain/user"
 

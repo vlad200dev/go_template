@@ -10,7 +10,7 @@ import (
 	"simple_project/internal/domain/client"
 	"simple_project/internal/domain/profile"
 	"simple_project/internal/domain/user"
-	"simple_project/internal/infrastructure/postgres"
+	"simple_project/internal/infrastructure"
 	"simple_project/internal/usecase"
 	profileService "simple_project/internal/usecase/profile"
 	userService "simple_project/internal/usecase/user"
@@ -26,6 +26,7 @@ import (
 type App struct {
 	Fiber *fiber.App
 	DB    *pgxpool.Pool
+	Redis *infrastructure.Client
 }
 
 func NewAppDI(cfg *configs.AppProps) (*App, error) {
@@ -35,13 +36,19 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 		return nil, err
 	}
 
-	db, err := postgres.NewPostgresConnection(cfg)
+	db, err := infrastructure.NewPostgresConnection(cfg)
 	if err != nil {
 		return nil, err
 	}
 
 	// --- HTTP Client ---
 	httpClient := configs.NewDefaultHTTPClient()
+
+	// --- Redis client ---
+	redisClient, err := infrastructure.NewRedisClient(cfg)
+	if err != nil {
+		return nil, err
+	}
 
 	// --- Transaction Manager ---
 	txManager := util.NewPgTransactionManager(db)
@@ -59,7 +66,8 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	mockoonClient := outgoing.NewExternalMockoonService(httpClient, cfg.MockoonBaseURL)
 
 	// --- Usecase / Application layer ---
-	userAppService := userService.NewUserGeneralService(userDomainService)
+	redisService := usecase.NewRedisService(redisClient)
+	userAppService := userService.NewUserGeneralService(userDomainService, redisService)
 	profileAppService := profileService.NewProfileGeneralService(profileDomainService)
 	mockoonService := usecase.NewExternalService(mockoonClient)
 	transactionService := usecase.NewTransactionService(txManager, userRepo, clientRepo, mockoonService)
@@ -98,5 +106,6 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	return &App{
 		Fiber: app,
 		DB:    db,
+		Redis: redisClient,
 	}, nil
 }

@@ -1,12 +1,16 @@
 package main
 
 import (
+	"context"
 	"log"
+	"os"
+	"os/signal"
 	"simple_project/internal/configs"
+	"syscall"
+	"time"
 )
 
 func main() {
-
 	cfg, err := configs.LoadAppProps()
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
@@ -16,11 +20,30 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
-	defer appContainer.DB.Close()
 
-	log.Printf("Server starting on port %s", cfg.ServerPort)
-	if err := appContainer.Fiber.Listen(":" + cfg.ServerPort); err != nil {
-		log.Fatalf("Server failed to start: %v", err)
+	go func() {
+		log.Printf("Server starting on port %s", cfg.ServerPort)
+		if err := appContainer.Fiber.Listen(":" + cfg.ServerPort); err != nil {
+			log.Printf("Server stopped: %v", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	signal.Stop(quit)
+
+	log.Println("Shutting down server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := appContainer.Fiber.ShutdownWithContext(ctx); err != nil {
+		log.Printf("Fiber shutdown error: %v", err)
 	}
 
+	appContainer.DB.Close()
+	appContainer.Redis.Close()
+
+	log.Println("Server exited properly")
 }

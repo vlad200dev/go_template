@@ -3,7 +3,6 @@ package v1
 import (
 	entity "simple_project/internal/domain/user"
 	"simple_project/internal/dto"
-	userDto "simple_project/internal/dto/user"
 	service "simple_project/internal/usecase/user"
 	"strconv"
 	"time"
@@ -30,8 +29,8 @@ func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	userResponseDto := userDto.ToUserResponse(&user)
-	resp := dto.Response[userDto.UserResponse]{
+	userResponseDto := dto.ToUserResponse(&user)
+	resp := dto.Response[dto.UserResponse]{
 		Data: userResponseDto,
 		Info: map[string]any{
 			"count": 1,
@@ -62,8 +61,8 @@ func (h *UserHandler) GetUser(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "user not found"})
 	}
 
-	userResponseDto := userDto.ToUserResponse(user)
-	resp := dto.Response[userDto.UserResponse]{
+	userResponseDto := dto.ToUserResponse(user)
+	resp := dto.Response[dto.UserResponse]{
 		Data: userResponseDto,
 		Info: map[string]any{
 			"count": 1,
@@ -96,8 +95,8 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	userResponseDto := userDto.ToUserResponse(&user)
-	resp := dto.Response[userDto.UserResponse]{
+	userResponseDto := dto.ToUserResponse(&user)
+	resp := dto.Response[dto.UserResponse]{
 		Data: userResponseDto,
 		Info: map[string]any{
 			"count": 1,
@@ -136,11 +135,11 @@ func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
-	userResponseDtos := make([]userDto.UserResponse, 0, len(users))
+	userResponseDtos := make([]dto.UserResponse, 0, len(users))
 	for _, user := range users {
-		userResponseDtos = append(userResponseDtos, userDto.ToUserResponse(user))
+		userResponseDtos = append(userResponseDtos, dto.ToUserResponse(user))
 	}
-	resp := dto.Response[[]userDto.UserResponse]{
+	resp := dto.Response[[]dto.UserResponse]{
 		Data: userResponseDtos,
 		Info: map[string]any{
 			"count": len(userResponseDtos),

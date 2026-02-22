@@ -1,4 +1,4 @@
-package profile
+package dto
 
 import (
 	"simple_project/internal/domain/profile"

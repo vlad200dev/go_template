@@ -4,17 +4,23 @@ import (
 	"context"
 	"fmt"
 	"simple_project/internal/domain/user"
+	"simple_project/internal/usecase"
+	"strconv"
 )
 
 type UserGeneralService struct {
 	userDbService *user.UserDbService
+	redisService  *usecase.RedisService
 }
 
-func NewUserGeneralService(userDbService *user.UserDbService) *UserGeneralService {
-	return &UserGeneralService{userDbService: userDbService}
+func NewUserGeneralService(userDbService *user.UserDbService, redisService *usecase.RedisService) *UserGeneralService {
+	return &UserGeneralService{userDbService: userDbService, redisService: redisService}
 }
 
 func (s *UserGeneralService) GetUserByID(ctx context.Context, id int) (*user.User, error) {
+	if err := s.redisService.Set(ctx, fmt.Sprintf("user:%d", id), strconv.Itoa(id)); err != nil {
+		return nil, fmt.Errorf("failed to set user in redis: %w", err)
+	}
 	if id <= 0 {
 		return nil, fmt.Errorf("invalid user id: %d", id)
 	}

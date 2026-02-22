@@ -20,6 +20,11 @@ type AppProps struct {
 	MaxIdleTime           int
 	HealthCheckPeriod     int
 	MockoonBaseURL        string
+	RedisAddress          string
+	RedisPwd              string
+	RedisDB               int
+	RedisPoolSize         int
+	RedisMinIdleConns     int
 }
 
 func LoadAppProps() (*AppProps, error) {
@@ -39,6 +44,11 @@ func LoadAppProps() (*AppProps, error) {
 		MaxIdleTime:           getEnvAsInt("POSTGRES_MAX_IDL_TIME", 5),
 		HealthCheckPeriod:     getEnvAsInt("POSTGRES_HEALTH_CHECK_PERIOD", 1),
 		MockoonBaseURL:        getEnv("MOCKOON_BASE_URL", "http://localhost:3000"),
+		RedisAddress:          getEnv("REDIS_ADDRESS", "localhost:6379"),
+		RedisPwd:              getEnv("REDIS_PASSWORD", "pwd"),
+		RedisDB:               getEnvAsInt("REDIS_DB", 0),
+		RedisPoolSize:         getEnvAsInt("REDIS_POOL_SIZE", 50),
+		RedisMinIdleConns:     getEnvAsInt("REDIS_MIN_IDLE_CONNS", 10),
 	}
 
 	return cfg, nil
