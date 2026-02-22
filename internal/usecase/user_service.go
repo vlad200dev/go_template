@@ -1,19 +1,18 @@
-package user
+package usecase
 
 import (
 	"context"
 	"fmt"
 	"simple_project/internal/domain/user"
-	"simple_project/internal/usecase"
 	"strconv"
 )
 
 type UserGeneralService struct {
 	userDbService *user.UserDbService
-	redisService  *usecase.RedisService
+	redisService  *RedisService
 }
 
-func NewUserGeneralService(userDbService *user.UserDbService, redisService *usecase.RedisService) *UserGeneralService {
+func NewUserGeneralService(userDbService *user.UserDbService, redisService *RedisService) *UserGeneralService {
 	return &UserGeneralService{userDbService: userDbService, redisService: redisService}
 }
 

@@ -6,10 +6,10 @@ import (
 )
 
 type RedisService struct {
-	redisClient *infrastructure.Client
+	redisClient *infrastructure.RedisClient
 }
 
-func NewRedisService(redisClient *infrastructure.Client) *RedisService {
+func NewRedisService(redisClient *infrastructure.RedisClient) *RedisService {
 	return &RedisService{redisClient: redisClient}
 }
 

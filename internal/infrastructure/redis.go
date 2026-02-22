@@ -8,11 +8,11 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-type Client struct {
+type RedisClient struct {
 	rdb *redis.Client
 }
 
-func NewRedisClient(cfg *configs.AppProps) (*Client, error) {
+func NewRedisClient(cfg *configs.AppProps) (*RedisClient, error) {
 	rdb := redis.NewClient(&redis.Options{
 		Addr:         cfg.RedisAddress,
 		Password:     cfg.RedisPwd,
@@ -31,17 +31,29 @@ func NewRedisClient(cfg *configs.AppProps) (*Client, error) {
 		return nil, err
 	}
 
-	return &Client{rdb: rdb}, nil
+	return &RedisClient{rdb: rdb}, nil
 }
 
-func (c *Client) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) *redis.StatusCmd {
+func (c *RedisClient) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) *redis.StatusCmd {
 	return c.rdb.Set(ctx, key, value, expiration)
 }
 
-func (c *Client) Get(ctx context.Context, key string) *redis.StringCmd {
+func (c *RedisClient) Get(ctx context.Context, key string) *redis.StringCmd {
 	return c.rdb.Get(ctx, key)
 }
 
-func (c *Client) Close() error {
+func (c *RedisClient) Close() error {
 	return c.rdb.Close()
+}
+
+func (c *RedisClient) Del(ctx context.Context, key string) *redis.IntCmd {
+	return c.rdb.Del(ctx, key)
+}
+
+func (r *RedisClient) Exists(ctx context.Context, key string) (bool, error) {
+	count, err := r.rdb.Exists(ctx, key).Result()
+	if err != nil {
+		return false, err
+	}
+	return count == 1, nil
 }

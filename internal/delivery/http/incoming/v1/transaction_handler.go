@@ -2,6 +2,7 @@ package v1
 
 import (
 	"simple_project/internal/delivery/http/common"
+	"simple_project/internal/delivery/http/middleware"
 	"simple_project/internal/dto"
 	"simple_project/internal/usecase"
 
@@ -20,19 +21,20 @@ func (h *TransactionHandler) CreateTransactionalSave(c *fiber.Ctx) error {
 	var payload dto.UserAndClient
 
 	if err := c.BodyParser(&payload); err != nil {
-		return common.JSONError(c, fiber.StatusBadRequest, "invalid request body")
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusBadRequest, "invalid request body")
 	}
 
 	if err := payload.Validate(); err != nil {
-		return common.JSONError(c, fiber.StatusBadRequest, err.Error())
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusBadRequest, err.Error())
 	}
 
 	if err := h.transactionService.CreateTransaction(c.UserContext(), &payload); err != nil {
-		return common.JSONError(c, fiber.StatusInternalServerError, err.Error())
+		return common.JSONError(c, middleware.GetTraceID(c.UserContext()), fiber.StatusInternalServerError, err.Error())
 	}
 
 	return common.JSONResponse[any](
 		c,
+		middleware.GetTraceID(c.UserContext()),
 		fiber.StatusOK,
 		nil,
 		map[string]any{

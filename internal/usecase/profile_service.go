@@ -1,4 +1,4 @@
-package profile
+package usecase
 
 import (
 	"context"

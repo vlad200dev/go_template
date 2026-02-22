@@ -1,6 +1,10 @@
 package user
 
-import "context"
+import (
+	"context"
+
+	"golang.org/x/crypto/bcrypt"
+)
 
 type UserDbService struct {
 	repo UserRepository
@@ -11,11 +15,20 @@ func NewUserService(repo UserRepository) *UserDbService {
 }
 
 func (s *UserDbService) CreateUser(ctx context.Context, user *User) error {
+	hashedPassword, er := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
+	if er != nil {
+		return er
+	}
+	user.Password = string(hashedPassword)
 	return s.repo.Create(ctx, user)
 }
 
 func (s *UserDbService) GetUserByID(ctx context.Context, id int) (*User, error) {
 	return s.repo.GetByID(ctx, id)
+}
+
+func (s *UserDbService) GetUserByUsername(ctx context.Context, username string) (*User, error) {
+	return s.repo.GetByUsername(ctx, username)
 }
 
 func (s *UserDbService) UpdateUser(ctx context.Context, user *User) error {

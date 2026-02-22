@@ -49,6 +49,21 @@ func (r *postgresUserRepository) Create(ctx context.Context, user *User) error {
 	return nil
 }
 
+func (r *postgresUserRepository) GetByUsername(ctx context.Context, username string) (*User, error) {
+	exec := r.getExecutor(ctx)
+
+	query := `SELECT id, username, email, password FROM users WHERE username = $1`
+	var user User
+	err := exec.QueryRow(ctx, query, username).Scan(&user.Id, &user.Username, &user.Email, &user.Password)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, err
+		}
+		return nil, fmt.Errorf("failed to get user by id: %w", err)
+	}
+	return &user, nil
+}
+
 func (r *postgresUserRepository) GetByID(ctx context.Context, id int) (*User, error) {
 	exec := r.getExecutor(ctx)
 

@@ -12,8 +12,6 @@ import (
 	"simple_project/internal/domain/user"
 	"simple_project/internal/infrastructure"
 	"simple_project/internal/usecase"
-	profileService "simple_project/internal/usecase/profile"
-	userService "simple_project/internal/usecase/user"
 	logging "simple_project/internal/util"
 	util "simple_project/internal/util"
 	"simple_project/migration"
@@ -26,7 +24,7 @@ import (
 type App struct {
 	Fiber *fiber.App
 	DB    *pgxpool.Pool
-	Redis *infrastructure.Client
+	Redis *infrastructure.RedisClient
 }
 
 func NewAppDI(cfg *configs.AppProps) (*App, error) {
@@ -67,15 +65,17 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 
 	// --- Usecase / Application layer ---
 	redisService := usecase.NewRedisService(redisClient)
-	userAppService := userService.NewUserGeneralService(userDomainService, redisService)
-	profileAppService := profileService.NewProfileGeneralService(profileDomainService)
+	userAppService := usecase.NewUserGeneralService(userDomainService, redisService)
+	profileAppService := usecase.NewProfileGeneralService(profileDomainService)
 	mockoonService := usecase.NewExternalService(mockoonClient)
 	transactionService := usecase.NewTransactionService(txManager, userRepo, clientRepo, mockoonService)
+	authService := usecase.NewAuthService(userRepo, redisClient, cfg)
 
 	// --- Handlers ---
 	userHandler := handler.NewUserHandler(userAppService)
 	profileHandler := handler.NewProfileHandler(profileAppService)
 	transactionHandler := handler.NewTransactionHandler(transactionService)
+	authHandler := handler.NewAuthHandler(authService)
 
 	// --- HTTP ---
 	app := fiber.New(fiber.Config{
@@ -99,7 +99,10 @@ func NewAppDI(cfg *configs.AppProps) (*App, error) {
 	app.Use(middleware.RequestTimeLogger(log))
 
 	// --- HTTP Routes ---
-	api := app.Group("/api")
+	v1 := app.Group("/auth")
+	v1.Post("/login", authHandler.InitAuthentication)
+
+	api := app.Group("/api", middleware.AuthMiddleware(redisClient, cfg))
 	handler.SetupUserRoutes(api, userHandler)
 	handler.SetupProfileRoutes(api, profileHandler)
 	handler.SetupTransactionRoutes(api, transactionHandler)
